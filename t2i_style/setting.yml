@@ -22,7 +22,7 @@ font: "OPPOSans-Regular.ttf"
 titleFont: "OPPOSans-Regular.ttf"
 expressionFont: "OPPOSans-Regular.ttf"
 codeFont: "OPPOSans-Regular.ttf"
-secondFonts: ["DejaVuSansMono.ttf"]
+secondFonts: ["DejaVuSansMono.ttf", "NotoEmoji.ttf", "unifont.ttf"]
 
 codeBlockLRDistance: 28
 codeBlockUDDistance: 24

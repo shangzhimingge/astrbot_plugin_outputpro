@@ -1,3 +1,4 @@
+import re
 import shutil
 from pathlib import Path
 
@@ -7,6 +8,11 @@ from astrbot.core.message.components import Image, Plain
 from ..config import PluginConfig
 from ..model import OutContext, StepName, StepResult
 from .base import BaseStep
+
+
+# pillowmd draws one code point at a time, so keycaps need a single glyph.
+KEYCAP_EMOJI = re.compile(r"([0-9#*])\ufe0f?\u20e3")
+KEYCAP_LABELS = dict(zip("0123456789#*", "⓪①②③④⑤⑥⑦⑧⑨＃＊"))
 
 
 class T2IStep(BaseStep):
@@ -38,7 +44,7 @@ class T2IStep(BaseStep):
             if style:
                 text = ctx.chain[-1].text
                 img = await style.AioRender(
-                    text=text,
+                    text=KEYCAP_EMOJI.sub(lambda match: KEYCAP_LABELS[match[1]], text),
                     useImageUrl=True,
                     autoPage=self.cfg.auto_page,
                 )
