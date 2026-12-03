@@ -2,6 +2,7 @@ import re
 import shutil
 from pathlib import Path
 
+import emoji
 from astrbot.api import logger
 from astrbot.core.message.components import Image, Plain
 
@@ -13,6 +14,13 @@ from .base import BaseStep
 # pillowmd draws one code point at a time, so keycaps need a single glyph.
 KEYCAP_EMOJI = re.compile(r"([0-9#*])\ufe0f?\u20e3")
 KEYCAP_LABELS = dict(zip("0123456789#*", "⓪①②③④⑤⑥⑦⑧⑨＃＊"))
+
+EMOJI_SKIN_TONES = str.maketrans("", "", "\U0001f3fb\U0001f3fc\U0001f3fd\U0001f3fe\U0001f3ff")
+
+
+def _strip_emoji_skin_tone(sequence: str, _data: dict) -> str:
+    # The monochrome renderer draws a modifier as an extra patterned glyph.
+    return sequence.translate(EMOJI_SKIN_TONES) if len(sequence) > 1 else sequence
 
 
 class T2IStep(BaseStep):
@@ -43,8 +51,10 @@ class T2IStep(BaseStep):
             style = self.style or await self._load_style()
             if style:
                 text = ctx.chain[-1].text
+                render_text = KEYCAP_EMOJI.sub(lambda match: KEYCAP_LABELS[match[1]], text)
+                render_text = emoji.replace_emoji(render_text, replace=_strip_emoji_skin_tone)
                 img = await style.AioRender(
-                    text=KEYCAP_EMOJI.sub(lambda match: KEYCAP_LABELS[match[1]], text),
+                    text=render_text,
                     useImageUrl=True,
                     autoPage=self.cfg.auto_page,
                 )
